@@ -1,0 +1,19 @@
+# Core AV Processing
+ffmpeg-python>=0.2.0
+pydub>=0.25.1
+
+# AI & Machine Learning (Subtitles)
+openai-whisper>=20231117
+torch>=2.0.0
+numpy>=1.26.0
+
+# PDF Processing
+pdf2image>=1.16.3
+
+# Utilities
+PyYAML>=6.0
+tqdm>=4.66.0
+Pillow>=10.0.0  # For image dimension checking
+
+# Optional: For complex text handling if needed later
+# moviepy  # (Intentionally excluded to prefer raw ffmpeg-python for performance)

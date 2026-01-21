@@ -1,0 +1,34 @@
+[
+  {
+    "id": 1,
+    "slide": "slide_01.png",
+    "start_time": 0.0,
+    "duration": 10.5,
+    "effect": "zoom_in",
+    "description": "Title card, Intro"
+  },
+  {
+    "id": 2,
+    "slide": "slide_02.png",
+    "start_time": 10.5,
+    "duration": 25.0,
+    "effect": "pan_left",
+    "description": "Market Analysis Graph"
+  },
+  {
+    "id": 3,
+    "slide": "slide_03.png",
+    "start_time": 35.5,
+    "duration": 15.0,
+    "effect": "static_blur",
+    "description": "Bullet points list"
+  },
+  {
+    "id": 4,
+    "slide": "slide_04.png",
+    "start_time": 50.5,
+    "duration": 12.0,
+    "effect": "zoom_out",
+    "description": "Conclusion"
+  }
+]

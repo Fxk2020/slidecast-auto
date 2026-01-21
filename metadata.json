@@ -1,0 +1,5 @@
+{
+  "name": "SlideCast-Auto",
+  "description": "Automated pipeline to convert long-form audio and slide images into 9:16 vertical short videos using FFmpeg, Whisper, and Python.",
+  "requestFramePermissions": []
+}

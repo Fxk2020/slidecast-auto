@@ -1,0 +1,39 @@
+project:
+  name: "SlideCast-Auto"
+  output_dir: "output"
+  assets_dir: "assets"
+
+video:
+  width: 1080
+  height: 1920
+  fps: 30
+  # FFmpeg encoding preset (ultrafast, superfast, veryfast, faster, fast, medium, slow, slower, veryslow)
+  preset: "fast"
+  video_bitrate: "5000k"
+  # Container format
+  format: "mp4"
+
+audio:
+  # Target Loudness Units relative to Full Scale (Standard for mobile/web is often -14)
+  target_lufs: -14.0
+  sample_rate: 44100
+  audio_bitrate: "192k"
+
+subtitles:
+  enable: true
+  model_size: "base"  # options: tiny, base, small, medium, large
+  # Path relative to project root
+  font_path: "assets/fonts/Arial.ttf"
+  font_size: 16
+  # FFmpeg subtitle styling (Alignment 2 = Bottom Center)
+  style: "Alignment=2,OutlineColour=&H40000000,BorderStyle=3"
+
+effects:
+  # Default duration to use if not specified in script.json (fallback)
+  default_slide_duration: 5.0
+  # Percentage of zoom for the Ken Burns effect (1.1 = 110%)
+  zoom_factor: 1.1
+  # Strength of the background blur for vertical video padding
+  bg_blur_sigma: 20
+  # Speed of the pan movement (pixels per frame approx)
+  pan_speed: 1.5
