@@ -1,6 +1,7 @@
 import ffmpeg
 import os
 import json
+import sys
 from .visual_effect import VideoEffectGenerator
 
 class VideoComposer:
@@ -15,10 +16,11 @@ class VideoComposer:
         """
         Tries to find the image file. 
         If strict path fails, looks for same filename with different extensions in slide_dir.
+        Returns Absolute Path.
         """
         # 1. Try exact match
         if os.path.exists(requested_path):
-            return requested_path
+            return os.path.abspath(requested_path)
         
         # 2. Try extension fallback (only if path is inside slide_dir or relative)
         # Get the base filename without extension
@@ -34,7 +36,7 @@ class VideoComposer:
             candidate_path = os.path.join(slide_dir, candidate_name)
             if os.path.exists(candidate_path):
                 print(f"[Composer] Found alternative: {candidate_name}")
-                return candidate_path
+                return os.path.abspath(candidate_path)
                 
         return None
 
@@ -88,8 +90,10 @@ class VideoComposer:
 
         # 2. Concatenate all slide streams
         # .concat(*streams) joins them sequentially
+        # CRITICAL: v=1, a=0 explicitly tells ffmpeg these are video-only streams.
+        # Otherwise, concat might try to map non-existent audio from pngs and fail.
         print("[Composer] Concatenating video segments...")
-        joined_video = ffmpeg.concat(*video_streams)
+        joined_video = ffmpeg.concat(*video_streams, v=1, a=0)
 
         # 3. Burn Subtitles (if enabled and file exists)
         if self.config['subtitles']['enable'] and srt_path and os.path.exists(srt_path):
@@ -120,6 +124,7 @@ class VideoComposer:
         }
 
         # Combine video and audio into output
+        # shortest=True ensures video doesn't outlast audio or vice-versa (usually limits to audio length here)
         pipeline = ffmpeg.output(
             joined_video,
             input_audio,
@@ -128,6 +133,22 @@ class VideoComposer:
         )
 
         # 6. Run Execution
-        # overwrite_output=True adds -y
-        pipeline.run(overwrite_output=True)
-        print(f"[Composer] Success! Video saved to {output_path}")
+        # We capture stderr to print it if something goes wrong
+        try:
+            pipeline.run(overwrite_output=True, capture_stdout=True, capture_stderr=True)
+            print(f"[Composer] Success! Video saved to {output_path}")
+        except ffmpeg.Error as e:
+            print("\n" + "="*40)
+            print(" FATAL ERROR: FFmpeg failed to render video")
+            print("="*40)
+            print("STDERR OUTPUT:")
+            print("-" * 20)
+            # decode bytes to string
+            print(e.stderr.decode('utf-8', errors='replace') if e.stderr else "No stderr captured.")
+            print("-" * 20)
+            print("Possible causes:")
+            print("1. Image file corruption.")
+            print("2. Memory issues (try a faster preset or lower resolution).")
+            print("3. Weird characters in file paths.")
+            print("="*40 + "\n")
+            raise e

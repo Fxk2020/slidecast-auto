@@ -84,10 +84,13 @@ class VideoEffectGenerator:
         
         # Calculate total frames for this slide
         total_frames = int(duration * self.fps)
+        if total_frames < 1:
+            total_frames = 1
         
         # 1. Input Stream (Loop image for duration)
-        # We explicitly set framerate for the input loop
-        input_stream = ffmpeg.input(image_path, loop=1, t=duration)
+        # CRITICAL: Set framerate explicitly to match project FPS.
+        # Otherwise, input defaults to 25fps, causing zoompan (running at 30fps) to run out of frames.
+        input_stream = ffmpeg.input(image_path, loop=1, t=duration, framerate=self.fps)
 
         # ---------------------------------------------------------
         # BACKGROUND LAYER (Blurred & Darkened)
@@ -110,22 +113,9 @@ class VideoEffectGenerator:
         z_expr, x_expr, y_expr = self._get_zoompan_expressions(effect_type, total_frames)
         
         # Apply zoompan
-        # Note: zoompan requires explicit output resolution (s) and fps, 
-        # otherwise it defaults to 1280x720 @ 25fps.
-        # We keep the resolution high (e.g., input size) or set a safe high res 
-        # to prevent pixelation before final downscale. 
-        # However, getting input size in ffmpeg-python before runtime is hard. 
-        # Strategy: Set zoompan output to target WIDTH (1080) x scaled HEIGHT (dynamic).
-        # Easier Strategy: Set zoompan output to a high fixed square (e.g. 1920x1920) 
-        # or the target resolution. Let's try matching the target resolution logic.
-        
-        # We will set zoompan output to a large enough canvas to maintain quality.
-        # Let's assume input images are at least 1080p. We'll set zoompan output size 
-        # to target width and calculated height to maintain aspect ratio, OR just 
-        # keep it simple: Use a high resolution scale before zoompan if needed.
-        
-        # Simplified: Zoompan outputs 1920x1920 (or large enough) then we scale down.
-        # fps needs to be set in zoompan to match project fps.
+        # Note: We set output size 's' to square of target width (1080x1080) to ensure high quality
+        # before the final crop/scale. 
+        # Ideally, we should use input dimensions, but '1080x1080' is a safe default for vertical video centers.
         
         fg = (
             input_stream
@@ -135,7 +125,7 @@ class VideoEffectGenerator:
                 x=x_expr, 
                 y=y_expr, 
                 d=total_frames, 
-                s=f"{self.width}x{self.width}", # Square canvas to ensure coverage? No, let's allow aspect.
+                s=f"{self.width}x{self.width}",
                 fps=self.fps
             )
         )
@@ -160,4 +150,3 @@ class VideoEffectGenerator:
         )
 
         return composed
-
